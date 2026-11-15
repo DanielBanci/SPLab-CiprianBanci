@@ -1,6 +1,7 @@
 package com.example.controllers;
 
 import com.example.crc.*;
+import com.example.observer.BooksSubject;
 import com.example.persistance.CrudRepository;
 import com.example.splab.Book;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,11 +18,14 @@ import java.util.Optional;
 public class BooksController {
     private final CommandContext commandContext;
     private final CommandExecutor commandExecutor;
+    private final BooksSubject allBooksSubject;
 
     @Autowired
-    public BooksController(CrudRepository<Book, Integer> booksRepo, CommandExecutor commandExecutor) {
+    public BooksController(CrudRepository<Book, Integer> booksRepo, CommandExecutor commandExecutor,
+                           BooksSubject allBooksSubject) {
         this.commandContext = new CommandContext(booksRepo);
         this.commandExecutor = commandExecutor;
+        this.allBooksSubject = allBooksSubject;
     }
 
     @GetMapping
@@ -38,18 +42,18 @@ public class BooksController {
         return book.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @PostMapping
-    public ResponseEntity<Map<String, String>> createBook(@RequestBody Book book){
-        CreateBookCommand createBookCommand = new CreateBookCommand(commandContext, book);
-        String taskId = commandExecutor.executeAsync(createBookCommand);
-
-        return ResponseEntity.status(HttpStatus.ACCEPTED)
-                .body(Map.of(
-                        "status", "Accepted",
-                        "taskId", taskId,
-                        "checkStatusUrl", "/books/tasks/" + taskId
-                ));
-    }
+//    @PostMapping
+//    public ResponseEntity<Map<String, String>> createBook(@RequestBody Book book){
+//        CreateBookCommand createBookCommand = new CreateBookCommand(commandContext, book);
+//        String taskId = commandExecutor.executeAsync(createBookCommand);
+//
+//        return ResponseEntity.status(HttpStatus.ACCEPTED)
+//                .body(Map.of(
+//                        "status", "Accepted",
+//                        "taskId", taskId,
+//                        "checkStatusUrl", "/books/tasks/" + taskId
+//                ));
+//    }
 
     @GetMapping("/tasks/{taskId}")
     public ResponseEntity<?> getTaskStatus(@PathVariable String taskId){
@@ -73,5 +77,13 @@ public class BooksController {
         boolean deleteFlag = commandExecutor.execute(deleteCommand);
 
         return deleteFlag ? ResponseEntity.ok().build() : ResponseEntity.notFound().build();
+    }
+
+    @PostMapping
+    public String newBook(@RequestBody Book newBookRequest) {
+        CreateBookCommand createBookCommand = new CreateBookCommand(commandContext, newBookRequest);
+        Book book = createBookCommand.execute();
+        allBooksSubject.add(book);
+        return "Book saved [" + book.getId() + "] " + book.getTitle();
     }
 }
