@@ -1,0 +1,9 @@
+Smart Home Manager
+
+Home -> Room -> SmartDevice [SmartLight, ClimateUnit, SmartAppliance, Sensor]
+
+1. Overview
+
+The app manages smart devices within a house. The user can add homes, rooms for each house and smart devices for each
+room. The app computes different statistics at home level and room level, and the user can browse the homes, their
+assigned rooms and the smart devices inside them.
