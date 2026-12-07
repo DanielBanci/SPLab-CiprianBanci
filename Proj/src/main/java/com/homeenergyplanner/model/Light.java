@@ -1,5 +1,6 @@
 package com.homeenergyplanner.model;
 
+import com.homeenergyplanner.visitor.HomeVisitor;
 import jakarta.persistence.Entity;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,5 +18,10 @@ public class Light extends Device {
         super(name, brand, price);
         this.maxWatts = maxWatts;
         this.lumens = lumens;
+    }
+
+    @Override
+    public void accept(HomeVisitor visitor) {
+        visitor.visit(this);
     }
 }

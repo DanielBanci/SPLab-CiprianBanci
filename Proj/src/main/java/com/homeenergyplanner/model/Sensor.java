@@ -1,5 +1,6 @@
 package com.homeenergyplanner.model;
 
+import com.homeenergyplanner.visitor.HomeVisitor;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -34,5 +35,10 @@ public class Sensor extends Device{
         super(name, brand, price);
         this.sensorType = sensorType;
         this.powerSource = powerSource;
+    }
+
+    @Override
+    public void accept(HomeVisitor visitor) {
+        visitor.visit(this);
     }
 }

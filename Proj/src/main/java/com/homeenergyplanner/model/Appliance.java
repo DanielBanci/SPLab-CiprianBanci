@@ -1,5 +1,6 @@
 package com.homeenergyplanner.model;
 
+import com.homeenergyplanner.visitor.HomeVisitor;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -31,5 +32,10 @@ public class Appliance extends Device{
         this.ratedWatts = ratedWatts;
         this.avgDailyKwh = avgDailyKwh;
         this.category = category;
+    }
+
+    @Override
+    public void accept(HomeVisitor visitor) {
+        visitor.visit(this);
     }
 }
