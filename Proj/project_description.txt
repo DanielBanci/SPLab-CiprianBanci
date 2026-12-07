@@ -1,9 +1,29 @@
-Smart Home Manager
+Home Energy&Equipment Planner
 
-Home -> Room -> SmartDevice [SmartLight, ClimateUnit, SmartAppliance, Sensor]
 
 1. Overview
 
-The app manages smart devices within a house. The user can add homes, rooms for each house and smart devices for each
-room. The app computes different statistics at home level and room level, and the user can browse the homes, their
-assigned rooms and the smart devices inside them.
+A Spring Boot RESTful application used for planning and organizing residential electric equipment. It computes
+statistics on provided data such us maximum electrical load, energy consumption, climate coverage, lighting density and
+budget summary at home or room level.
+
+2. Structure
+Home -> Room -> Device [Light, ClimateUnit, Appliance, Sensor]
+
+3. Functionalities
+- add: Create new home, add rooms to an existing home and devices to an existing room.
+- view: Display all homes with their rooms and devices.
+- delete: Delete homes, rooms or devices
+- summary: Generates reports at room lever or on an entire home:
+    * Total equipment budget
+    * Total floor area
+    * Peak Electrical Load
+    * Estimated appliance consumption (monthly)
+    * Lighting density
+    * Climate capacity
+    * Total devices per category
+
+4. Technology used
+- Backend: Java, SpringBoot
+- Database: H2 database
+- UI: HTML, CSS and JavaScript
