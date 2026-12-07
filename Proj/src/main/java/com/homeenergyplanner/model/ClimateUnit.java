@@ -1,5 +1,6 @@
 package com.homeenergyplanner.model;
 
+import com.homeenergyplanner.visitor.HomeVisitor;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -31,5 +32,10 @@ public class ClimateUnit extends Device {
         this.maxWatts = maxWatts;
         this.btuCapacity = btuCapacity;
         this.climateFunction = climateFunction;
+    }
+
+    @Override
+    public void accept(HomeVisitor visitor) {
+        visitor.visit(this);
     }
 }

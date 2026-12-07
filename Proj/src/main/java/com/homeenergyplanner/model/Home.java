@@ -1,5 +1,6 @@
 package com.homeenergyplanner.model;
 
+import com.homeenergyplanner.visitor.HomeVisitor;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -9,7 +10,7 @@ import java.util.List;
 
 @Entity
 @Getter
-public class Home{
+public class Home implements HomeElement{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -41,5 +42,13 @@ public class Home{
 
     public void removeRoom(Room room){
         rooms.remove(room);
+    }
+
+    @Override
+    public void accept(HomeVisitor visitor) {
+        visitor.visit(this);
+        for(Room r : rooms){
+            r.accept(visitor);
+        }
     }
 }

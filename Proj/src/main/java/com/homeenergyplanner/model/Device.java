@@ -18,7 +18,7 @@ import lombok.Setter;
 })
 @NoArgsConstructor(force = true)
 @Getter
-public abstract class Device {
+public abstract class Device implements HomeElement{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

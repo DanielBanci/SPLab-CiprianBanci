@@ -5,6 +5,7 @@ import com.homeenergyplanner.model.Device;
 import com.homeenergyplanner.model.Home;
 import com.homeenergyplanner.model.Room;
 import com.homeenergyplanner.service.HomeService;
+import com.homeenergyplanner.visitor.SummaryReport;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -74,5 +75,15 @@ public class HomeController {
     public void deleteDevice(@PathVariable Long homeId, @PathVariable Long roomId,
                              @PathVariable Long deviceId){
         commandExecutor.execute(new DeleteDeviceCommand(homeService, homeId, roomId, deviceId));
+    }
+
+    @GetMapping("/{homeId}/summary")
+    public SummaryReport getHomeSummary(@PathVariable Long homeId){
+        return commandExecutor.execute(new GetHomeSummaryCommand(homeService, homeId));
+    }
+
+    @GetMapping("/{homeId}/rooms/{roomId}/summary")
+    public SummaryReport getRoomSummary(@PathVariable Long homeId, @PathVariable Long roomId){
+        return commandExecutor.execute(new GetRoomSummaryCommand(homeService, homeId, roomId));
     }
 }

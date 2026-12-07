@@ -4,6 +4,8 @@ import com.homeenergyplanner.model.Device;
 import com.homeenergyplanner.model.Home;
 import com.homeenergyplanner.model.Room;
 import com.homeenergyplanner.repository.CrudRepository;
+import com.homeenergyplanner.visitor.SummaryReport;
+import com.homeenergyplanner.visitor.SummaryVisitor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -88,5 +90,19 @@ public class HomeService {
 
         room.removeDevice(device);
         crudRepository.save(home);
+    }
+
+    public SummaryReport getHomeSummary(Long homeId){
+        Home home = getHomeById(homeId);
+        SummaryVisitor visitor = new SummaryVisitor();
+        home.accept(visitor);
+        return visitor.getReport();
+    }
+
+    public SummaryReport getRoomSummary(Long homeId, Long roomId){
+        Room room = getRoomById(homeId, roomId);
+        SummaryVisitor visitor = new SummaryVisitor();
+        room.accept(visitor);
+        return visitor.getReport();
     }
 }
