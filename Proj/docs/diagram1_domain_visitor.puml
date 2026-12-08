@@ -1,0 +1,178 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+
+package "model" {
+    interface HomeElement {
+        + accept(visitor: HomeVisitor): void
+    }
+
+    class Home <<Entity>> {
+        - id: Long
+        - name: String
+        - address: String
+        - rooms: List<Room>
+        + addRoom(room: Room): void
+        + accept(visitor: HomeVisitor): void
+    }
+
+    class Room <<Entity>> {
+        - id: Long
+        - name: String
+        - floor: int
+        - areaSqm: double
+        - devices: List<Device>
+        + addDevice(device: Device): void
+        + accept(visitor: HomeVisitor): void
+    }
+
+    abstract class Device <<Entity>> {
+        - id: Long
+        - name: String
+        - brand: String
+        - price: double
+        + {abstract} accept(visitor: HomeVisitor): void
+    }
+
+    class Light <<Entity>> {
+        - maxWatts: double
+        - lumens: int
+        - colorTone: ColorTone
+        + accept(visitor: HomeVisitor): void
+    }
+
+    class ClimateUnit <<Entity>> {
+        - maxWatts: double
+        - btuCapacity: int
+        - energyClass: EnergyClass
+        + accept(visitor: HomeVisitor): void
+    }
+
+    class Appliance <<Entity>> {
+        - ratedWatts: double
+        - avgDailyKwh: double
+        - category: ApplianceCategory
+        + accept(visitor: HomeVisitor): void
+    }
+
+    class Detector <<Entity>> {
+        - detectorType: DetectorType
+        - powerSource: PowerSource
+        + accept(visitor: HomeVisitor): void
+    }
+
+    enum ColorTone {
+        WARM
+        NEUTRAL
+        COOL
+    }
+
+    enum EnergyClass {
+        A
+        B
+        C
+        D
+    }
+
+    enum ApplianceCategory {
+        KITCHEN
+        LAUNDRY
+        ENTERTAINMENT
+        OTHER
+    }
+
+    enum DetectorType {
+        SMOKE
+        GAS
+        MOTION
+        FLOOD
+    }
+
+    enum PowerSource {
+        BATTERY
+        WIRED
+    }
+}
+
+package "visitor" {
+    interface HomeVisitor {
+        + visit(home: Home): void
+        + visit(room: Room): void
+        + visit(light: Light): void
+        + visit(climateUnit: ClimateUnit): void
+        + visit(appliance: Appliance): void
+        + visit(detector: Detector): void
+    }
+
+    class SummaryVisitor {
+        - scopeName: String
+        - totalEquipmentBudget: double
+        - totalAreaSqm: double
+        - peakElectricalLoadWatts: double
+        - estimatedMonthlyKwh: double
+        - totalLumens: int
+        - totalBtuCapacity: int
+        - deviceCountByType: Map<String, Integer>
+        - detectorCountByType: Map<DetectorType, Integer>
+        - batteryDetectorsCount: int
+        - wiredDetectorsCount: int
+        + visit(home: Home): void
+        + visit(room: Room): void
+        + visit(light: Light): void
+        + visit(climateUnit: ClimateUnit): void
+        + visit(appliance: Appliance): void
+        + visit(detector: Detector): void
+        + getReport(): SummaryReport
+    }
+
+    class SummaryReport <<DTO>> {
+        - scopeName: String
+        - totalEquipmentBudget: double
+        - totalAreaSqm: double
+        - peakElectricalLoadWatts: double
+        - estimatedMonthlyKwh: double
+        - totalLumens: int
+        - lightingDensityLumensPerSqm: double
+        - totalBtuCapacity: int
+        - climateCapacityBtuPerSqm: double
+        - deviceCountByType: Map<String, Integer>
+        - detectorCountByType: Map<DetectorType, Integer>
+        - batteryDetectorsCount: int
+        - wiredDetectorsCount: int
+    }
+}
+
+' Composite Realizations
+Home ..|> HomeElement
+Room ..|> HomeElement
+Device ..|> HomeElement
+
+' Tree Composition (Unidirectional @OneToMany with CascadeType.ALL)
+Home "1" *-- "0..*" Room : rooms
+Room "1" *-- "0..*" Device : devices
+
+' Leaf Inheritance (JPA InheritanceType.JOINED)
+Light --|> Device
+ClimateUnit --|> Device
+Appliance --|> Device
+Detector --|> Device
+
+' Enum Associations
+Light --> ColorTone
+ClimateUnit --> EnergyClass
+Appliance --> ApplianceCategory
+Detector --> DetectorType
+Detector --> PowerSource
+
+' Visitor Relationships
+HomeElement ..> HomeVisitor : accepts
+SummaryVisitor ..|> HomeVisitor
+SummaryVisitor ..> SummaryReport : creates
+HomeVisitor ..> Home
+HomeVisitor ..> Room
+HomeVisitor ..> Light
+HomeVisitor ..> ClimateUnit
+HomeVisitor ..> Appliance
+HomeVisitor ..> Detector
+@enduml
