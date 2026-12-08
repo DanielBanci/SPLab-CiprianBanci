@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Equipment &amp; Energy Manager</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --border: #dde3ea;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --accent: #0f766e;
+            --light-bg: #eff6ff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.45;
+        }
+
+        header {
+            background: #111827;
+            color: #fff;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .stat-hint {
+            font-size: 0.74rem;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .stat-hint.ok { color: #15803d; }
+        .stat-hint.warn { color: #b45309; }
+        .stat-hint.info { color: #1d4ed8; }
+        .stat-hint.neutral { color: #6b7280; }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px 40px;
+        }
+
+        @media (max-width: 960px) {
+            .layout { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .card h2, .card h3 {
+            margin: 0 0 12px;
+            font-size: 1.05rem;
+        }
+
+        .tree-home {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .tree-home-header {
+            background: #f8fafc;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tree-home-title {
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tree-home-sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .tree-rooms {
+            padding: 8px;
+        }
+
+        .tree-room {
+            padding: 8px 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            border: 1px solid transparent;
+        }
+
+        .tree-room:hover { background: #f1f5f9; }
+        .tree-room.active {
+            background: var(--light-bg);
+            border-color: var(--primary);
+        }
+
+        .btn {
+            border: none;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            font-weight: 500;
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn:hover { background: var(--primary-hover); }
+        .btn-sm { padding: 4px 8px; font-size: 0.76rem; }
+        .btn-accent { background: var(--accent); }
+        .btn-accent:hover { background: #115e59; }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: var(--danger-hover); }
+        .btn-ghost { background: #e5e7eb; color: var(--text); }
+        .btn-ghost:hover { background: #d1d5db; }
+
+        .btn-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        form {
+            display: grid;
+            gap: 10px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        input, select {
+            padding: 7px 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            background: #fff;
+        }
+
+        .field-hint {
+            font-size: 0.74rem;
+            font-weight: 400;
+            color: var(--muted);
+            line-height: 1.3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .badge-LIGHT { background: #fef3c7; color: #92400e; }
+        .badge-CLIMATE { background: #dbeafe; color: #1e40af; }
+        .badge-APPLIANCE { background: #ede9fe; color: #5b21b6; }
+        .badge-SENSOR { background: #fee2e2; color: #991b1b; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .stat-label {
+            font-size: 0.76rem;
+            color: var(--muted);
+        }
+
+        .stat-value {
+            font-size: 1.12rem;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .muted { color: var(--muted); font-size: 0.88rem; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Home Energy&amp;Equipment Planner</h1>
+</header>
+
+<div class="layout">
+    <!-- LEFT COLUMN: Tree Navigation + Add Home -->
+    <div>
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h2 style="margin:0;">Homes &amp; Rooms</h2>
+                <button class="btn btn-sm btn-ghost" onclick="loadHomes()">Refresh</button>
+            </div>
+            <div id="homesTree"><p class="muted">Loading homes...</p></div>
+        </div>
+
+        <div class="card">
+            <h3>Add New Home</h3>
+            <form id="addHomeForm">
+                <label>Home Name <input type="text" id="homeName" placeholder="e.g. Vacation Cabin" required></label>
+                <label>Address <input type="text" id="homeAddress" placeholder="e.g. Str. Victoriei 5" required></label>
+                <button type="submit" class="btn">Add Home</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Selected Home/Room Details, Add Room/Device, Summary -->
+    <div>
+        <!-- Summary Report Panel -->
+        <div id="summaryCard" class="card hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h2 id="summaryTitle" style="margin:0;">Summary</h2>
+                <button class="btn btn-sm btn-ghost" onclick="closeSummary()">Close</button>
+            </div>
+            <div id="summaryContent"></div>
+        </div>
+
+        <!-- Add Room Panel (shown when a Home is selected) -->
+        <div id="addRoomCard" class="card hidden">
+            <h3 id="addRoomTitle">Add Room</h3>
+            <form id="addRoomForm">
+                <div class="form-row">
+                    <label>Room Name <input type="text" id="roomName" placeholder="e.g. Bedroom" required></label>
+                    <label>Floor <input type="number" id="roomFloor" value="1" required></label>
+                    <label>Area (m&sup2;) <input type="number" step="0.1" min="1" id="roomArea" value="18" required></label>
+                </div>
+                <div><button type="submit" class="btn">Add Room</button></div>
+            </form>
+        </div>
+
+        <!-- Room Devices + Add Device Panel (shown when a Room is selected) -->
+        <div id="roomDetailCard" class="card">
+            <h2 id="roomDetailTitle">Select a Home or Room</h2>
+            <p id="roomDetailHint" class="muted">
+                Click a Home to add rooms or view its summary, or click a Room to manage its installed devices.
+            </p>
+            <div id="devicesContainer"></div>
+        </div>
+
+        <div id="addDeviceCard" class="card hidden">
+            <h3 id="addDeviceTitle">Add Device</h3>
+            <form id="addDeviceForm">
+                <div class="form-row">
+                    <label>Device Type
+                        <select id="deviceType" onchange="renderDeviceTypeFields()">
+                            <option value="LIGHT">Light</option>
+                            <option value="CLIMATE">Climate Unit</option>
+                            <option value="APPLIANCE">Appliance</option>
+                            <option value="SENSOR">Sensor</option>
+                        </select>
+                    </label>
+                    <label>Name <input type="text" id="deviceName" placeholder="e.g. Desk Lamp" required></label>
+                    <label>Brand <input type="text" id="deviceBrand" placeholder="e.g. Philips" required></label>
+                    <label>Price <input type="number" step="0.01" min="0" id="devicePrice" value="100" required></label>
+                </div>
+
+                <!-- Dynamic subclass-specific fields -->
+                <div id="typeSpecificFields" class="form-row"></div>
+
+                <div><button type="submit" class="btn">Add Device</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    let homes = [];
+    let selectedHomeId = null;
+    let selectedRoomId = null;
+    let activeSummary = null; // { type: 'home'|'room', homeId, roomId }
+
+    function escapeHtml(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    async function apiFetch(url, options = {}) {
+        const response = await fetch(url, {
+            headers: { "Content-Type": "application/json" },
+            ...options
+        });
+        if (!response.ok) {
+            const text = await response.text();
+            throw new Error(`HTTP ${response.status}: ${text || response.statusText}`);
+        }
+        if (response.status === 204) return null;
+        return response.json();
+    }
+
+    async function loadHomes() {
+        try {
+            homes = await apiFetch("/api/homes");
+            reconcileSelection();
+            renderHomesTree();
+            renderSelectionPanels();
+            if (activeSummary) {
+                await refreshActiveSummary();
+            }
+        } catch (err) {
+            alert("Failed to load homes: " + err.message);
+        }
+    }
+
+    function reconcileSelection() {
+        if (selectedHomeId != null) {
+            const home = homes.find(h => h.id === selectedHomeId);
+            if (!home) {
+                selectedHomeId = null;
+                selectedRoomId = null;
+            } else if (selectedRoomId != null) {
+                const room = (home.rooms || []).find(r => r.id === selectedRoomId);
+                if (!room) selectedRoomId = null;
+            }
+        }
+        if (selectedHomeId == null && homes.length > 0) {
+            selectedHomeId = homes[0].id;
+            if (homes[0].rooms && homes[0].rooms.length > 0) {
+                selectedRoomId = homes[0].rooms[0].id;
+            }
+        }
+    }
+
+    function renderHomesTree() {
+        const container = document.getElementById("homesTree");
+        if (homes.length === 0) {
+            container.innerHTML = `<p class="muted">No homes yet. Add one below.</p>`;
+            return;
+        }
+
+        container.innerHTML = homes.map(home => {
+            const roomsHtml = (home.rooms || []).length === 0
+                ? `<div class="muted" style="padding:4px 6px;">No rooms yet</div>`
+                : home.rooms.map(room => {
+                    const isActive = home.id === selectedHomeId && room.id === selectedRoomId;
+                    const count = (room.devices || []).length;
+                    return `
+                        <div class="tree-room ${isActive ? "active" : ""}" onclick="selectRoom(${home.id}, ${room.id})">
+                            <div>
+                                <div><strong>${escapeHtml(room.name)}</strong></div>
+                                <div class="tree-home-sub">Floor ${room.floor} &middot; ${room.areaSqm} m&sup2; &middot; ${count} device(s)</div>
+                            </div>
+                            <div class="btn-group" onclick="event.stopPropagation()">
+                                <button class="btn btn-sm btn-accent" onclick="showRoomSummary(${home.id}, ${room.id})">Summary</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteRoom(${home.id}, ${room.id})">Del</button>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+
+            return `
+                <div class="tree-home">
+                    <div class="tree-home-header">
+                        <div onclick="selectHome(${home.id})">
+                            <div class="tree-home-title">${escapeHtml(home.name)}</div>
+                            <div class="tree-home-sub">${escapeHtml(home.address || "")}</div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-accent" onclick="showHomeSummary(${home.id})">Summary</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteHome(${home.id})">Del</button>
+                        </div>
+                    </div>
+                    <div class="tree-rooms">${roomsHtml}</div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function selectHome(homeId) {
+        selectedHomeId = homeId;
+        selectedRoomId = null;
+        renderHomesTree();
+        renderSelectionPanels();
+    }
+
+    function selectRoom(homeId, roomId) {
+        selectedHomeId = homeId;
+        selectedRoomId = roomId;
+        renderHomesTree();
+        renderSelectionPanels();
+    }
+
+    function renderSelectionPanels() {
+        const home = homes.find(h => h.id === selectedHomeId);
+        const room = home ? (home.rooms || []).find(r => r.id === selectedRoomId) : null;
+
+        const addRoomCard = document.getElementById("addRoomCard");
+        const addDeviceCard = document.getElementById("addDeviceCard");
+        const titleEl = document.getElementById("roomDetailTitle");
+        const hintEl = document.getElementById("roomDetailHint");
+        const devicesEl = document.getElementById("devicesContainer");
+
+        if (!home) {
+            addRoomCard.classList.add("hidden");
+            addDeviceCard.classList.add("hidden");
+            titleEl.textContent = "Select a Home or Room";
+            hintEl.textContent = "Create a home on the left to begin.";
+            devicesEl.innerHTML = "";
+            return;
+        }
+
+        addRoomCard.classList.remove("hidden");
+        document.getElementById("addRoomTitle").textContent = `Add Room to "${home.name}"`;
+
+        if (!room) {
+            addDeviceCard.classList.add("hidden");
+            titleEl.textContent = `${home.name} — Overview`;
+            hintEl.textContent = `Address: ${home.address || "N/A"} · ${(home.rooms || []).length} room(s). Click a room on the left to inspect or add devices.`;
+            devicesEl.innerHTML = "";
+            return;
+        }
+
+        addDeviceCard.classList.remove("hidden");
+        document.getElementById("addDeviceTitle").textContent = `Add Device to "${room.name}"`;
+        titleEl.textContent = `${home.name} → ${room.name}`;
+        hintEl.textContent = `Floor ${room.floor} · Area ${room.areaSqm} m²`;
+
+        const devices = room.devices || [];
+        if (devices.length === 0) {
+            devicesEl.innerHTML = `<p class="muted">No devices installed in this room yet.</p>`;
+            return;
+        }
+
+        devicesEl.innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Name &amp; Brand</th>
+                        <th>Specs</th>
+                        <th>Price</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${devices.map(d => `
+                        <tr>
+                            <td><span class="badge badge-${escapeHtml(d.type)}">${escapeHtml(d.type)}</span></td>
+                            <td><strong>${escapeHtml(d.name)}</strong><br><span class="tree-home-sub">${escapeHtml(d.brand)}</span></td>
+                            <td>${formatDeviceSpecs(d)}</td>
+                            <td>${Number(d.price).toFixed(2)}</td>
+                            <td>
+                                <button class="btn btn-sm btn-danger" onclick="deleteDevice(${home.id}, ${room.id}, ${d.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `).join("")}
+                </tbody>
+            </table>
+        `;
+    }
+
+    function formatDeviceSpecs(d) {
+        switch (d.type) {
+            case "LIGHT":
+                return `${d.maxWatts} W &middot; ${d.lumens} lm`;
+            case "CLIMATE": {
+                const parts = [`${d.maxWatts} W`, `${d.btuCapacity} BTU`];
+                if (d.climateFunction) parts.push(escapeHtml(d.climateFunction));
+                return parts.join(" &middot; ");
+            }
+            case "APPLIANCE":
+                return `${d.ratedWatts} W &middot; ${d.avgDailyKwh} kWh/day &middot; ${escapeHtml(d.category)}`;
+            case "SENSOR":
+                return `${escapeHtml(d.sensorType)} &middot; ${escapeHtml(d.powerSource)}`;
+            default:
+                return "-";
+        }
+    }
+
+    function renderDeviceTypeFields() {
+        const type = document.getElementById("deviceType").value;
+        const container = document.getElementById("typeSpecificFields");
+
+        if (type === "LIGHT") {
+            container.innerHTML = `
+                <label>Max Watts <input type="number" step="0.1" min="0" id="f_maxWatts" value="18" required></label>
+                <label>Lumens <input type="number" min="0" id="f_lumens" value="1800" required></label>
+            `;
+        } else if (type === "CLIMATE") {
+            container.innerHTML = `
+                <label>Function
+                    <select id="f_climateFunction" onchange="onClimateFunctionChange()">
+                        <option value="BOTH">BOTH (Cooling &amp; Heating AC)</option>
+                        <option value="COOLING">COOLING (Cooling-Only AC)</option>
+                        <option value="HEATING">HEATING (Electric Heater)</option>
+                    </select>
+                </label>
+                <label>Max Watts
+                    <input type="number" step="0.1" min="0" id="f_maxWatts" value="1100" oninput="onClimateWattsInput()" required>
+                </label>
+                <label>BTU Capacity
+                    <input type="number" min="0" id="f_btuCapacity" value="12000" oninput="onClimateBtuInput()" required>
+                    <span id="f_btuHint" class="field-hint"></span>
+                </label>
+            `;
+            onClimateFunctionChange();
+        } else if (type === "APPLIANCE") {
+            container.innerHTML = `
+                <label>Rated Watts <input type="number" step="0.1" min="0" id="f_ratedWatts" value="150" required></label>
+                <label>Avg Daily kWh <input type="number" step="0.01" min="0" id="f_avgDailyKwh" value="0.6" required></label>
+                <label>Category
+                    <select id="f_category">
+                        <option value="KITCHEN">KITCHEN</option>
+                        <option value="LAUNDRY">LAUNDRY</option>
+                        <option value="ENTERTAINMENT">ENTERTAINMENT</option>
+                        <option value="OTHER">OTHER</option>
+                    </select>
+                </label>
+            `;
+        } else if (type === "SENSOR") {
+            container.innerHTML = `
+                <label>Sensor Type
+                    <select id="f_sensorType">
+                        <option value="SMOKE">SMOKE</option>
+                        <option value="GAS">GAS</option>
+                        <option value="MOTION">MOTION</option>
+                        <option value="FLOOD">FLOOD</option>
+                    </select>
+                </label>
+                <label>Power Source
+                    <select id="f_powerSource">
+                        <option value="BATTERY">BATTERY</option>
+                        <option value="WIRED">WIRED</option>
+                    </select>
+                </label>
+            `;
+        }
+    }
+
+    function onClimateFunctionChange() {
+        const fnEl = document.getElementById("f_climateFunction");
+        if (!fnEl) return;
+
+        const btuInput = document.getElementById("f_btuCapacity");
+        const btuHint = document.getElementById("f_btuHint");
+
+        if (fnEl.value === "HEATING") {
+            onClimateWattsInput();
+        } else {
+            btuInput.value = 12000;
+            btuHint.textContent = "From AC label or box (e.g. 9000, 12000, 18000).";
+        }
+    }
+
+    function onClimateWattsInput() {
+        const fnEl = document.getElementById("f_climateFunction");
+        if (!fnEl || fnEl.value !== "HEATING") return;
+
+        const watts = parseFloat(document.getElementById("f_maxWatts").value) || 0;
+        document.getElementById("f_btuCapacity").value = Math.round(watts * 3.412);
+        document.getElementById("f_btuHint").textContent =
+            "Estimated from Watts (W × 3.412). You can edit this value.";
+    }
+
+    function onClimateBtuInput() {
+        const fnEl = document.getElementById("f_climateFunction");
+        if (!fnEl || fnEl.value !== "HEATING") return;
+
+        document.getElementById("f_btuHint").textContent =
+            "Custom BTU value (edit Max Watts to recalculate from W × 3.412).";
+    }
+
+    // --- <add> handlers ---
+
+    document.getElementById("addHomeForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+            const created = await apiFetch("/api/homes", {
+                method: "POST",
+                body: JSON.stringify({
+                    name: document.getElementById("homeName").value.trim(),
+                    address: document.getElementById("homeAddress").value.trim()
+                })
+            });
+            e.target.reset();
+            selectedHomeId = created.id;
+            selectedRoomId = null;
+            await loadHomes();
+        } catch (err) {
+            alert("Failed to add home: " + err.message);
+        }
+    });
+
+    document.getElementById("addRoomForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (selectedHomeId == null) return;
+        try {
+            const created = await apiFetch(`/api/homes/${selectedHomeId}/rooms`, {
+                method: "POST",
+                body: JSON.stringify({
+                    name: document.getElementById("roomName").value.trim(),
+                    floor: parseInt(document.getElementById("roomFloor").value, 10),
+                    areaSqm: parseFloat(document.getElementById("roomArea").value)
+                })
+            });
+            e.target.reset();
+            document.getElementById("roomFloor").value = 1;
+            document.getElementById("roomArea").value = 18;
+            selectedRoomId = created.id;
+            await loadHomes();
+        } catch (err) {
+            alert("Failed to add room: " + err.message);
+        }
+    });
+
+    document.getElementById("addDeviceForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (selectedHomeId == null || selectedRoomId == null) return;
+
+        const type = document.getElementById("deviceType").value;
+        const payload = {
+            type,
+            name: document.getElementById("deviceName").value.trim(),
+            brand: document.getElementById("deviceBrand").value.trim(),
+            price: parseFloat(document.getElementById("devicePrice").value)
+        };
+
+        if (type === "LIGHT") {
+            payload.maxWatts = parseFloat(document.getElementById("f_maxWatts").value);
+            payload.lumens = parseInt(document.getElementById("f_lumens").value, 10);
+        } else if (type === "CLIMATE") {
+            payload.climateFunction = document.getElementById("f_climateFunction").value;
+            payload.maxWatts = parseFloat(document.getElementById("f_maxWatts").value);
+            payload.btuCapacity = parseInt(document.getElementById("f_btuCapacity").value, 10);
+        } else if (type === "APPLIANCE") {
+            payload.ratedWatts = parseFloat(document.getElementById("f_ratedWatts").value);
+            payload.avgDailyKwh = parseFloat(document.getElementById("f_avgDailyKwh").value);
+            payload.category = document.getElementById("f_category").value;
+        } else if (type === "SENSOR") {
+            payload.sensorType = document.getElementById("f_sensorType").value;
+            payload.powerSource = document.getElementById("f_powerSource").value;
+        }
+
+        try {
+            await apiFetch(`/api/homes/${selectedHomeId}/rooms/${selectedRoomId}/devices`, {
+                method: "POST",
+                body: JSON.stringify(payload)
+            });
+            document.getElementById("deviceName").value = "";
+            document.getElementById("deviceBrand").value = "";
+            await loadHomes();
+        } catch (err) {
+            alert("Failed to add device: " + err.message);
+        }
+    });
+
+    // --- <delete> handlers ---
+
+    async function deleteHome(homeId) {
+        if (!confirm("Delete this home and all its rooms/devices?")) return;
+        try {
+            await apiFetch(`/api/homes/${homeId}`, { method: "DELETE" });
+            if (activeSummary && activeSummary.homeId === homeId) closeSummary();
+            await loadHomes();
+        } catch (err) {
+            alert("Failed to delete home: " + err.message);
+        }
+    }
+
+    async function deleteRoom(homeId, roomId) {
+        if (!confirm("Delete this room and all its devices?")) return;
+        try {
+            await apiFetch(`/api/homes/${homeId}/rooms/${roomId}`, { method: "DELETE" });
+            if (activeSummary && activeSummary.type === "room" && activeSummary.roomId === roomId) {
+                closeSummary();
+            }
+            await loadHomes();
+        } catch (err) {
+            alert("Failed to delete room: " + err.message);
+        }
+    }
+
+    async function deleteDevice(homeId, roomId, deviceId) {
+        if (!confirm("Delete this device?")) return;
+        try {
+            await apiFetch(`/api/homes/${homeId}/rooms/${roomId}/devices/${deviceId}`, { method: "DELETE" });
+            await loadHomes();
+        } catch (err) {
+            alert("Failed to delete device: " + err.message);
+        }
+    }
+
+    // --- <summary> handlers ---
+
+    async function showHomeSummary(homeId) {
+        activeSummary = { type: "home", homeId };
+        await refreshActiveSummary();
+    }
+
+    async function showRoomSummary(homeId, roomId) {
+        activeSummary = { type: "room", homeId, roomId };
+        await refreshActiveSummary();
+    }
+
+    async function refreshActiveSummary() {
+        if (!activeSummary) return;
+        const url = activeSummary.type === "home"
+            ? `/api/homes/${activeSummary.homeId}/summary`
+            : `/api/homes/${activeSummary.homeId}/rooms/${activeSummary.roomId}/summary`;
+
+        try {
+            const report = await apiFetch(url);
+            renderSummary(report, activeSummary.type === "home" ? "Home Summary" : "Room Summary");
+        } catch {
+            closeSummary();
+        }
+    }
+
+    function formatRangeHint(totalValue, perSqm, areaSqm, min, max, unit, emptyLabel, lowLabel, highLabel) {
+        if (areaSqm <= 0) {
+            return `<div class="stat-hint neutral">Rec. ${min}–${max} ${unit}</div>`;
+        }
+        if (totalValue <= 0) {
+            return `<div class="stat-hint neutral">${emptyLabel} (rec. ${min}–${max} ${unit})</div>`;
+        }
+        if (perSqm < min) {
+            return `<div class="stat-hint warn">${lowLabel} (rec. ${min}–${max} ${unit})</div>`;
+        }
+        if (perSqm > max) {
+            return `<div class="stat-hint info">${highLabel} (rec. ${min}–${max} ${unit})</div>`;
+        }
+        return `<div class="stat-hint ok">Optimal (rec. ${min}–${max} ${unit})</div>`;
+    }
+
+    function renderSummary(report, label) {
+        document.getElementById("summaryCard").classList.remove("hidden");
+        document.getElementById("summaryTitle").textContent = `${label}: ${report.scopeName}`;
+
+        const deviceBreakdown = Object.entries(report.deviceCountsByType || {})
+            .map(([k, v]) => `<span class="badge badge-${escapeHtml(k)}">${escapeHtml(k)}: ${v}</span>`)
+            .join(" ") || `<span class="muted">None</span>`;
+
+        const sensorBreakdown = Object.entries(report.sensorCountsByType || report.detectorCountsByType || {})
+            .map(([k, v]) => `<span class="badge">${escapeHtml(k)}: ${v}</span>`)
+            .join(" ") || `<span class="muted">None</span>`;
+
+        const batterySensors = report.batterySensorsCount ?? report.batteryDetectorsCount ?? 0;
+        const wiredSensors = report.wiredSensorsCount ?? report.wiredDetectorsCount ?? 0;
+
+        const lightingHint = formatRangeHint(
+            report.totalLumens,
+            report.lightingDensityLumensPerSqm,
+            report.totalAreaSqm,
+            150, 500, "lm/m&sup2;",
+            "No lights installed", "Dim", "Very bright"
+        );
+
+        const coolingHint = formatRangeHint(
+            report.totalCoolingBtu,
+            report.coolingBtuPerSqm,
+            report.totalAreaSqm,
+            350, 500, "BTU/m&sup2;",
+            "No cooling unit", "Underpowered", "Oversized"
+        );
+
+        const heatingHint = formatRangeHint(
+            report.totalHeatingBtu,
+            report.heatingBtuPerSqm,
+            report.totalAreaSqm,
+            300, 450, "BTU/m&sup2;",
+            "No heating unit", "Underpowered", "Oversized"
+        );
+
+        document.getElementById("summaryContent").innerHTML = `
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Equipment Budget</div>
+                    <div class="stat-value">${report.totalEquipmentBudget.toFixed(2)}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Total Floor Area</div>
+                    <div class="stat-value">${report.totalAreaSqm} m&sup2;</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Peak Electrical Load</div>
+                    <div class="stat-value">${report.peakElectricalLoadWatts} W</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Est. Monthly Appliances</div>
+                    <div class="stat-value">${report.estimatedMonthlyKwh} kWh</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Lighting Output</div>
+                    <div class="stat-value">${report.totalLumens} lm (${report.lightingDensityLumensPerSqm} lm/m&sup2;)</div>
+                    ${lightingHint}
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Cooling Capacity</div>
+                    <div class="stat-value">${report.totalCoolingBtu} BTU (${report.coolingBtuPerSqm} BTU/m&sup2;)</div>
+                    ${coolingHint}
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Heating Capacity</div>
+                    <div class="stat-value">${report.totalHeatingBtu} BTU (${report.heatingBtuPerSqm} BTU/m&sup2;)</div>
+                    ${heatingHint}
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Sensors (Power Source)</div>
+                    <div class="stat-value">${batterySensors} Battery / ${wiredSensors} Wired</div>
+                </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px; font-size:0.86rem;">
+                <div><strong>Devices by Type:</strong> ${deviceBreakdown}</div>
+                <div><strong>Sensors by Type:</strong> ${sensorBreakdown}</div>
+            </div>
+        `;
+    }
+
+    function closeSummary() {
+        activeSummary = null;
+        document.getElementById("summaryCard").classList.add("hidden");
+    }
+
+    // --- SSE Observer client ---
+
+    function connectSse() {
+        const source = new EventSource("/api/events");
+
+        source.onmessage = async () => {
+            await loadHomes();
+        };
+    }
+
+    // Init
+    renderDeviceTypeFields();
+    loadHomes();
+    connectSse();
+</script>
+</body>
+</html>
