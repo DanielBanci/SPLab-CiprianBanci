@@ -1,0 +1,272 @@
+@startuml
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+
+package "controller" {
+    class HomeController <<RestController, Client>> {
+        - homeService: HomeService
+        - commandExecutor: CommandExecutor
+        + getAllHomes(): List<Home>
+        + getHomeById(homeId: Long): Home
+        + createHome(home: Home): Home
+        + deleteHome(homeId: Long): void
+        + getHomeSummary(homeId: Long): SummaryReport
+        + getRoomById(homeId: Long, roomId: Long): Room
+        + addRoom(homeId: Long, room: Room): Room
+        + deleteRoom(homeId: Long, roomId: Long): void
+        + getRoomSummary(homeId: Long, roomId: Long): SummaryReport
+        + addDevice(homeId: Long, roomId: Long, device: Device): Device
+        + deleteDevice(homeId: Long, roomId: Long, deviceId: Long): void
+    }
+
+    class EventsController <<RestController>> {
+        - eventsSubject: HomeEventsSubject
+        + streamEvents(): SseEmitter
+    }
+}
+
+package "command" {
+    class CommandExecutor <<Component, Invoker>> {
+        + execute(command: Command<T>): T
+    }
+
+    interface "Command<T>" as Command {
+        + execute(): T
+    }
+
+    class AddHomeCommand {
+        - homeService: HomeService
+        - home: Home
+        + execute(): Home
+    }
+
+    class AddRoomCommand {
+        - homeService: HomeService
+        - homeId: Long
+        - room: Room
+        + execute(): Room
+    }
+
+    class AddDeviceCommand {
+        - homeService: HomeService
+        - homeId: Long
+        - roomId: Long
+        - device: Device
+        + execute(): Device
+    }
+
+    class DeleteHomeCommand {
+        - homeService: HomeService
+        - homeId: Long
+        + execute(): Void
+    }
+
+    class DeleteRoomCommand {
+        - homeService: HomeService
+        - homeId: Long
+        - roomId: Long
+        + execute(): Void
+    }
+
+    class DeleteDeviceCommand {
+        - homeService: HomeService
+        - homeId: Long
+        - roomId: Long
+        - deviceId: Long
+        + execute(): Void
+    }
+
+    class GetAllHomesCommand {
+        - homeService: HomeService
+        + execute(): List<Home>
+    }
+
+    class GetHomeByIdCommand {
+        - homeService: HomeService
+        - homeId: Long
+        + execute(): Home
+    }
+
+    class GetRoomByIdCommand {
+        - homeService: HomeService
+        - homeId: Long
+        - roomId: Long
+        + execute(): Room
+    }
+
+    class GetHomeSummaryCommand {
+        - homeService: HomeService
+        - homeId: Long
+        + execute(): SummaryReport
+    }
+
+    class GetRoomSummaryCommand {
+        - homeService: HomeService
+        - homeId: Long
+        - roomId: Long
+        + execute(): SummaryReport
+    }
+}
+
+package "service" {
+    class HomeService <<Service, Receiver>> {
+        - homeRepository: CrudRepository<Home, Long>
+        - eventsSubject: HomeEventsSubject
+        + getAllHomes(): List<Home>
+        + getHomeById(homeId: Long): Home
+        + getRoomById(homeId: Long, roomId: Long): Room
+        + addHome(home: Home): Home
+        + addRoom(homeId: Long, room: Room): Room
+        + addDevice(homeId: Long, roomId: Long, device: Device): Device
+        + deleteHome(homeId: Long): void
+        + deleteRoom(homeId: Long, roomId: Long): void
+        + deleteDevice(homeId: Long, roomId: Long, deviceId: Long): void
+        + getHomeSummary(homeId: Long): SummaryReport
+        + getRoomSummary(homeId: Long, roomId: Long): SummaryReport
+        - findHomeOrThrow(homeId: Long): Home
+        - findRoomOrThrow(home: Home, roomId: Long): Room
+    }
+}
+
+package "observer" {
+    class HomeEvent <<DTO>> {
+        - eventType: String
+        - message: String
+        - payload: Object
+        - timestamp: LocalDateTime
+    }
+
+    interface Subject {
+        + attach(observer: Observer): void
+        + detach(observer: Observer): void
+        + notifyObservers(event: HomeEvent): void
+    }
+
+    interface Observer {
+        + update(event: HomeEvent): void
+    }
+
+    class HomeEventsSubject <<Component>> {
+        - observers: List<Observer>
+        + attach(observer: Observer): void
+        + detach(observer: Observer): void
+        + notifyObservers(event: HomeEvent): void
+    }
+
+    class SseObserver {
+        - emitter: SseEmitter
+        + SseObserver(emitter: SseEmitter)
+        + update(event: HomeEvent): void
+    }
+
+    class EventFileLog <<Component>> {
+        - eventsSubject: HomeEventsSubject
+        - logFilePath: Path
+        + FileLoggingObserver(eventsSubject: HomeEventsSubject, logFilePath: String)
+        + update(event: HomeEvent): void
+        + cleanup(): void
+    }
+}
+
+package "repository" {
+    interface "CrudRepository<T, ID>" as CrudRepository <<Target>> {
+        + findAll(): List<T>
+        + findById(id: ID): Optional<T>
+        + save(entity: T): T
+        + saveAndFlush(entity: T): T
+        + delete(entity: T): void
+        + count(): long
+    }
+
+    class HomeRepositoryAdapter <<Component, Adapter>> {
+        - jpaRepository: HomeRepository
+        + findAll(): List<Home>
+        + findById(id: Long): Optional<Home>
+        + save(entity: Home): Home
+        + saveAndFlush(entity: Home): Home
+        + delete(entity: Home): void
+        + count(): long
+    }
+
+    interface HomeRepository <<Repository, Adaptee>>
+}
+
+interface "JpaRepository<Home, Long>" as JpaRepository <<Spring Data>>
+
+package "config" {
+    class DataSeeder <<Component>> {
+        - homeRepository: CrudRepository<Home, Long>
+        + run(args: String...): void
+    }
+}
+
+' Command Realizations
+AddHomeCommand ..|> Command
+AddRoomCommand ..|> Command
+AddDeviceCommand ..|> Command
+DeleteHomeCommand ..|> Command
+DeleteRoomCommand ..|> Command
+DeleteDeviceCommand ..|> Command
+GetAllHomesCommand ..|> Command
+GetHomeByIdCommand ..|> Command
+GetRoomByIdCommand ..|> Command
+GetHomeSummaryCommand ..|> Command
+GetRoomSummaryCommand ..|> Command
+
+' Client -> Invoker & Concrete Commands
+HomeController --> CommandExecutor : delegates to
+HomeController --> HomeService
+HomeController ..> AddHomeCommand : creates
+HomeController ..> AddRoomCommand : creates
+HomeController ..> AddDeviceCommand : creates
+HomeController ..> DeleteHomeCommand : creates
+HomeController ..> DeleteRoomCommand : creates
+HomeController ..> DeleteDeviceCommand : creates
+HomeController ..> GetAllHomesCommand : creates
+HomeController ..> GetHomeByIdCommand : creates
+HomeController ..> GetRoomByIdCommand : creates
+HomeController ..> GetHomeSummaryCommand : creates
+HomeController ..> GetRoomSummaryCommand : creates
+
+' Invoker depends ONLY on Command<T>
+CommandExecutor ..> Command : executes
+
+' Commands delegate to Receiver (HomeService)
+AddHomeCommand --> HomeService
+AddRoomCommand --> HomeService
+AddDeviceCommand --> HomeService
+DeleteHomeCommand --> HomeService
+DeleteRoomCommand --> HomeService
+DeleteDeviceCommand --> HomeService
+GetAllHomesCommand --> HomeService
+GetHomeByIdCommand --> HomeService
+GetRoomByIdCommand --> HomeService
+GetHomeSummaryCommand --> HomeService
+GetRoomSummaryCommand --> HomeService
+
+' Adapter Pattern (Repository Layer)
+HomeRepository --|> JpaRepository
+HomeRepositoryAdapter ..|> CrudRepository
+HomeRepositoryAdapter --> HomeRepository : adapts
+
+' Service & Seeder depend only on Target (CrudRepository)
+HomeService --> CrudRepository
+DataSeeder --> CrudRepository
+
+' Service to Observer Subject
+HomeService --> HomeEventsSubject
+HomeService ..> HomeEvent : creates
+
+' Observer Relationships
+HomeEventsSubject ..|> Subject
+SseObserver ..|> Observer
+EventFileLog ..|> Observer
+EventFileLog --> HomeEventsSubject : attaches & detaches
+HomeEventsSubject "1" o-- "0..*" Observer : observers
+Subject ..> HomeEvent
+Observer ..> HomeEvent
+EventsController --> HomeEventsSubject
+EventsController ..> SseObserver : creates & attaches
+@enduml
