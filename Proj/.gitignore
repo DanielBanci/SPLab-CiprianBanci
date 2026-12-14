@@ -38,3 +38,6 @@ out/
 
 ### Logs ###
 logs/
+
+### Cloud database credentials ###
+src/main/resources/application-cloud.properties

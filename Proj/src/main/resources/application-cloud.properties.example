@@ -1,0 +1,4 @@
+# application-cloud.properties example
+# replace <your-username> and <your-password> with your own Neon PostgreSQL credentials.
+
+spring.datasource.url=jdbc:postgresql://<your-neon-host>/neondb?user=<your-username>&password=<your-password>&sslmode=require&channelBinding=require
